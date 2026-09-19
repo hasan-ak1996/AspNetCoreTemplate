@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
-namespace AspNetCoreTemplate.EntityFrameworkCore.EntityFrameworkCore.Interceptors;
+namespace AspNetCoreTemplate.EntityFrameWorkCore.EntityFrameworkCore.Interceptors;
 
 public sealed class AuditingSaveChangesInterceptor(
     ICurrentUser currentUser)
@@ -53,8 +53,14 @@ public sealed class AuditingSaveChangesInterceptor(
                     break;
 
                 case EntityState.Deleted:
-                    ApplyDeletionAudit(entry);
+                    // Physical delete.
+                    // There is no deletion audit to persist because
+                    // the database row itself will be removed.
                     break;
+
+                //case EntityState.Deleted:
+                //    ApplyDeletionAudit(entry);
+                //    break;
             }
         }
     }
@@ -83,22 +89,45 @@ public sealed class AuditingSaveChangesInterceptor(
         {
             modifierEntity.LastModifierId = GetCurrentUserId();
         }
+        // SoftDelete is implemented by RepositoryBase by changing
+        // IsDeleted to true. Therefore, it reaches the interceptor
+        // as EntityState.Modified.
+        //
+        // We detect that change here and apply deletion auditing.
+
+        if (IsSoftDelete(entry))
+        {
+            ApplyDeletionAudit(entry);
+        }
+    }
+
+    private bool IsSoftDelete(EntityEntry entry)
+    {
+        if (entry.Entity is not ISoftDelete)
+        {
+            return false;
+        }
+
+        var property = entry.Property(nameof(ISoftDelete.IsDeleted));
+
+        var originalValue = property.OriginalValue;
+        var currentValue = property.CurrentValue;
+
+        return originalValue is false
+               && currentValue is true;
     }
 
     private void ApplyDeletionAudit(EntityEntry entry)
     {
-        if (entry.Entity is not ISoftDelete)
-            return;
+        if (entry.Entity is IHasDeletionTime deletionEntity)
+        {
+            deletionEntity.DeletionTime = DateTime.UtcNow;
+        }
 
-        // Soft Delete
-        entry.Property(nameof(ISoftDelete.IsDeleted)).CurrentValue = true;
-        entry.State = EntityState.Modified;
-
-        if (entry.Entity is IHasDeletionTime entity)
-            entity.DeletionTime = DateTime.UtcNow;
-
-        if (entry.Entity is IHasDeleter<string> deleter)
-            deleter.DeleterId = GetCurrentUserId();
+        if (entry.Entity is IHasDeleter<string> deleterEntity)
+        {
+            deleterEntity.DeleterId = GetCurrentUserId();
+        }
     }
 
     private string? GetCurrentUserId()

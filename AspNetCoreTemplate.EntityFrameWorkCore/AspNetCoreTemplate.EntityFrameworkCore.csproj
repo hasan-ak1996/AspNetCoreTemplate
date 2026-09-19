@@ -19,7 +19,6 @@
     <Folder Include="EntityFrameworkCore\Configurations\" />
     <Folder Include="EntityFrameworkCore\DependencyInjection\" />
     <Folder Include="EntityFrameworkCore\Seed\" />
-    <Folder Include="EntityFrameworkCore\Repositories\" />
   </ItemGroup>
 
   <ItemGroup>
