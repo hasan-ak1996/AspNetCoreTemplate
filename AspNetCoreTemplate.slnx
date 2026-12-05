@@ -1,6 +1,7 @@
 <Solution>
   <Project Path="AspNetCoreTemplate.Application.Contract/AspNetCoreTemplate.Application.Contract.csproj" />
   <Project Path="AspNetCoreTemplate.Application/AspNetCoreTemplate.Application.csproj" />
+  <Project Path="AspNetCoreTemplate.Authorization/AspNetCoreTemplate.Authorization.csproj" Id="d9fdc792-710d-4502-ac12-31932f5f71e4" />
   <Project Path="AspNetCoreTemplate.Domain/AspNetCoreTemplate.Domain.csproj" />
   <Project Path="AspNetCoreTemplate.EntityFrameWorkCore/AspNetCoreTemplate.EntityFrameworkCore.csproj" />
   <Project Path="AspNetCoreTemplate/AspNetCoreTemplate.Host.csproj" />

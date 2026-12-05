@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\AspNetCoreTemplate.Application.Contract\AspNetCoreTemplate.Application.Contract.csproj" />
+    <ProjectReference Include="..\AspNetCoreTemplate.Authorization\AspNetCoreTemplate.Authorization.csproj" />
     <ProjectReference Include="..\AspNetCoreTemplate.Domain\AspNetCoreTemplate.Domain.csproj" />
   </ItemGroup>
 

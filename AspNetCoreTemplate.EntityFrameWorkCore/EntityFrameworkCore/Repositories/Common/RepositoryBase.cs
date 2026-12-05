@@ -1,4 +1,5 @@
-﻿using AspNetCoreTemplate.Domain.Common;
+﻿using AspNetCoreTemplate.Application.Contract.Common.DependencyInjection;
+using AspNetCoreTemplate.Domain.Common;
 using AspNetCoreTemplate.Domain.Common.Auditing;
 using AspNetCoreTemplate.Domain.Repositories;
 using AspNetCoreTemplate.EntityFrameworkCore.EntityFrameworkCore;
@@ -9,7 +10,8 @@ namespace AspNetCoreTemplate.EntityFrameWorkCore.Repositories;
 
 public class RepositoryBase<TEntity, TKey>(
     AspNetCoreTemplateDbContext dbContext)
-    : IRepositoryBase<TEntity, TKey>
+    : IRepositoryBase<TEntity, TKey>,
+      IScopedDependency
     where TEntity : Entity<TKey>
 {
     protected readonly AspNetCoreTemplateDbContext DbContext = dbContext;

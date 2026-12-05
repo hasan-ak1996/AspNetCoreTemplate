@@ -7,7 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Authorization\Roles\" />
     <Folder Include="Entities\" />
     <Folder Include="Events\" />
     <Folder Include="Enums\" />

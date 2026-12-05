@@ -1,4 +1,6 @@
 ﻿using AspNetCoreTemplate.Application.Contract.Common.Authorization;
+using AspNetCoreTemplate.Application.Contract.Common.DependencyInjection;
+using AspNetCoreTemplate.Application.Contract.Common.Timing;
 using AspNetCoreTemplate.Domain.Common;
 using AspNetCoreTemplate.Domain.Common.Auditing;
 using Microsoft.EntityFrameworkCore;
@@ -8,8 +10,12 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 namespace AspNetCoreTemplate.EntityFrameWorkCore.EntityFrameworkCore.Interceptors;
 
 public sealed class AuditingSaveChangesInterceptor(
-    ICurrentUser currentUser)
+    ICurrentUser currentUser,
+    IClock clock
+    )
     : SaveChangesInterceptor
+    //,
+    //  IScopedDependency
 {
     public override InterceptionResult<int> SavingChanges(
         DbContextEventData eventData,
@@ -56,6 +62,15 @@ public sealed class AuditingSaveChangesInterceptor(
                     // Physical delete.
                     // There is no deletion audit to persist because
                     // the database row itself will be removed.
+                    if (entry.Entity is ISoftDelete softDelete)
+                    {
+                        // Convert physical delete to soft delete.
+                        //softDelete.IsDeleted = true;
+                        entry.State = EntityState.Modified;
+
+                        // Apply modification and deletion audit fields.
+                        ApplyModificationAudit(entry);
+                    }
                     break;
 
                 //case EntityState.Deleted:
@@ -69,7 +84,7 @@ public sealed class AuditingSaveChangesInterceptor(
     {
         if (entry.Entity is IHasCreationTime creationEntity)
         {
-            creationEntity.CreationTime = DateTime.UtcNow;
+            creationEntity.CreationTime = clock.UtcNow;
         }
 
         if (entry.Entity is IHasCreator<string> creatorEntity)
@@ -82,7 +97,7 @@ public sealed class AuditingSaveChangesInterceptor(
     {
         if (entry.Entity is IHasModificationTime modificationEntity)
         {
-            modificationEntity.LastModificationTime = DateTime.UtcNow;
+            modificationEntity.LastModificationTime = clock.UtcNow;
         }
 
         if (entry.Entity is IHasModifier<string> modifierEntity)
@@ -121,7 +136,7 @@ public sealed class AuditingSaveChangesInterceptor(
     {
         if (entry.Entity is IHasDeletionTime deletionEntity)
         {
-            deletionEntity.DeletionTime = DateTime.UtcNow;
+            deletionEntity.DeletionTime = clock.UtcNow;
         }
 
         if (entry.Entity is IHasDeleter<string> deleterEntity)

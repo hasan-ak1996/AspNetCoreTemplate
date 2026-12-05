@@ -1,4 +1,5 @@
-﻿using AspNetCoreTemplate.Application.Contract.Uow;
+﻿using AspNetCoreTemplate.Application.Contract.Common.DependencyInjection;
+using AspNetCoreTemplate.Application.Contract.Uow;
 using Microsoft.EntityFrameworkCore.Storage;
 
 namespace AspNetCoreTemplate.EntityFrameworkCore.EntityFrameworkCore.Uow
@@ -6,6 +7,8 @@ namespace AspNetCoreTemplate.EntityFrameworkCore.EntityFrameworkCore.Uow
     public class UnitOfWork(
         AspNetCoreTemplateDbContext dbContext)
         : IUnitOfWork
+        //,
+        //IScopedDependency
     {
         private IDbContextTransaction? _currentTransaction;
 
